@@ -48,12 +48,69 @@ export class LidarrClient {
   }
 
   // System APIs
+
   async getSystemStatus() {
     return LidarrApi.getApiV1SystemStatus();
   }
 
+  async getFileSystem(path: string, includeFiles: boolean, allowFoldersWithoutTrailingSlashes: boolean) {
+    return LidarrApi.getApiV1Filesystem({ query: { path, includeFiles, allowFoldersWithoutTrailingSlashes }});
+  }
+
+  async getFileSystemType(path: string) {
+    return LidarrApi.getApiV1FilesystemType({ query: { path }});
+  }
+
+  async getFileSystemMediaFiles(path: string) {
+    return LidarrApi.getApiV1FilesystemMediafiles({ query: { path }});
+  }
+
   async getHealth() {
     return LidarrApi.getApiV1Health();
+  }
+
+  async getHistory() {
+    /* // TODO: add these
+      page?: number;
+      pageSize?: number;
+      sortKey?: string;
+      sortDirection?: SortDirection;
+      includeArtist?: boolean;
+      includeAlbum?: boolean;
+      includeTrack?: boolean;
+      eventType?: Array<number>;
+      albumId?: number;
+      downloadId?: string;
+      artistIds?: Array<number>;
+      quality?: Array<number>;
+    */
+    return LidarrApi.getApiV1History();
+  }
+
+  async getHistoryFrom() {
+    /* // TODO: add these
+      date?: string;
+      eventType?: EntityHistoryEventType;
+      includeArtist?: boolean;
+      includeAlbum?: boolean;
+      includeTrack?: boolean;
+    */
+    return LidarrApi.getApiV1HistorySince();
+  }
+
+  async getHistoryArtist() {
+    /* // TODO: add these
+      date?: string;
+      eventType?: EntityHistoryEventType;
+      includeArtist?: boolean;
+      includeAlbum?: boolean;
+      includeTrack?: boolean;
+    */
+    return LidarrApi.getApiV1HistoryArtist();
+  }
+
+  async getFailedHistory(id: number) {
+    return LidarrApi.postApiV1HistoryFailedById({ path: { id }})
   }
 
   // Artist APIs
@@ -80,6 +137,16 @@ export class LidarrClient {
   async deleteArtist(id: number) {
     return LidarrApi.deleteApiV1ArtistById({ path: { id } });
   }
+
+  // TODO: fix stubbing with real function
+  // async deleteArtistEditor() {
+  //   return LidarrApi.deleteApiV1ArtistEditor();
+  // }
+
+  // TODO: fix stubbing with real function
+  // async updateArtistEditor() {
+  //   return LidarrApi.putApiV1ArtistEditor();
+  // } 
 
   // Album APIs
   async getAlbums() {
@@ -108,6 +175,14 @@ export class LidarrClient {
     return LidarrApi.getApiV1Command();
   }
 
+  async getCommand(id: number) {
+    return LidarrApi.getApiV1CommandById({ path: { id }});
+  }
+
+  async deleteCommand(id: number) {
+    return LidarrApi.deleteApiV1CommandById({ path: { id }});
+  }
+
   // Root folder APIs
   async getRootFolders() {
     return LidarrApi.getApiV1Rootfolder();
@@ -128,6 +203,10 @@ export class LidarrClient {
     return LidarrApi.putApiV1AlbumById({ path: { id: String(id) }, body: album });
   }
 
+  async updateAlbumsMonitor(ids: [number], monitored: boolean) {
+    return LidarrApi.putApiV1AlbumMonitor({ body: { albumIds: ids, monitored }})
+  }
+
   async deleteAlbum(id: number) {
     return LidarrApi.deleteApiV1AlbumById({ path: { id } });
   }
@@ -135,6 +214,50 @@ export class LidarrClient {
   async searchAlbums(term: string) {
     return LidarrApi.getApiV1AlbumLookup({ query: { term } });
   }
+
+  // TODO: fix stubbing with real function
+  // async updateAlbumStudio(term: string) {
+  //   /* body => AlbumStudioResource
+  //       artist?: Array<{
+  //         id?: number;
+  //         monitored?: boolean | null;
+  //         albums?: Array<{
+  //           id?: number;
+  //           title?: string | null;
+  //           disambiguation?: string | null;
+  //           overview?: string | null;
+  //           artistId?: number;
+  //           foreignAlbumId?: string | null;
+  //           monitored?: boolean;
+  //           anyReleaseOk?: boolean;
+  //           profileId?: number;
+  //           duration?: number;
+  //           albumType?: string | null;
+  //           secondaryTypes?: Array<string> | null;
+  //           readonly mediumCount?: number;
+  //           ratings?: Ratings;
+  //           releaseDate?: string | null;
+  //           releases?: Array<AlbumReleaseResource> | null;
+  //           genres?: Array<string> | null;
+  //           media?: Array<MediumResource> | null;
+  //           artist?: ArtistResource;
+  //           images?: Array<MediaCover> | null;
+  //           links?: Array<Links> | null;
+  //           lastSearchTime?: string | null;
+  //           statistics?: AlbumStatisticsResource;
+  //           addOptions?: AddAlbumOptions;
+  //           remoteCover?: string | null;
+  //         }> | null;
+  //       }> | null;
+  //       monitoringOptions?: {
+  //         monitor?: 'all' | 'future' | 'missing' | 'existing' | 'latest' | 'first' | 'none' | 'unknown';
+  //         albumsToMonitor?: Array<string> | null;
+  //         monitored?: boolean;
+  //       };
+  //       monitorNewItems?: 'all' | 'none' | 'new';
+  //   */
+  //   return LidarrApi.postApiV1Albumstudio({ });
+  // }
 
   // Calendar APIs
   async getCalendar(start?: string, end?: string, unmonitored?: boolean) {
@@ -144,6 +267,10 @@ export class LidarrClient {
     if (unmonitored !== undefined) query.unmonitored = unmonitored;
 
     return LidarrApi.getApiV1Calendar(Object.keys(query).length > 0 ? { query } : {});
+  }
+
+  async getCalendarById(id: number) {
+    return LidarrApi.getApiV1CalendarById({ path: { id }});
   }
 
   async getCalendarFeed(pastDays?: number, futureDays?: number, tags?: string) {
@@ -179,6 +306,57 @@ export class LidarrClient {
   async getQualityProfileSchema() {
     return LidarrApi.getApiV1QualityprofileSchema();
   }
+
+  async getQualityDefinitions() {
+    return LidarrApi.getApiV1Qualitydefinition();
+  }
+
+  async getQualityDefinition(id: number) {
+    return LidarrApi.getApiV1QualitydefinitionById({ path: { id }});
+  }
+
+  // // TODO: fix body
+  // async updateQualityDefinition(id: number) {
+  //   return LidarrApi.putApiV1QualitydefinitionById({ path: { id }});
+  // }
+
+  // // TODO: fix body
+  // async updateQualityDefinitionUpdate(id: number) {
+  //   return LidarrApi.putApiV1QualitydefinitionUpdate({ path: { id }});
+  // }
+
+  // Queue
+
+  async getQueue() {
+    return LidarrApi.getApiV1Queue();
+  }
+
+  async deleteQueue(id: number) {
+    return LidarrApi.deleteApiV1QueueById({ path: { id }});
+  }
+
+  async getQueueDetails() {
+    return LidarrApi.getApiV1QueueDetails();
+  }
+
+  async getQueueStatus() {
+    return LidarrApi.getApiV1QueueStatus();
+  }
+
+  // // TODO: fix body
+  // async bulkDeleteQueue(ids: Array<number>) {
+  //   return LidarrApi.deleteApiV1QueueBulk({ body: { ids }});
+  // }
+
+  async createQueueGrab(id: number) {
+    return LidarrApi.postApiV1QueueGrabById({ path: { id }})
+  }
+
+  // // TODO: fix body
+  // async bulkCreateQueueGrab(ids: Array<number>) {
+  //   return LidarrApi.postApiV1QueueGrabBulk({ body: { ids }});
+  // }
+
 
   // Custom Format APIs
   async getCustomFormats() {
@@ -306,6 +484,73 @@ export class LidarrClient {
     return LidarrApi.putApiV1ConfigUiById({ path: { id: String(id) }, body: config });
   }
 
+  async getMetadatas(id: number) {
+    return LidarrApi.getApiV1Metadata();
+  }
+
+  async getMetadata(id: number) {
+    return LidarrApi.getApiV1MetadataById({ path: { id }});
+  }
+
+  // // TODO: fix body
+  // async createMetadata(id: number) {
+  //   return LidarrApi.postApiV1Metadata({ path: { id }});
+  // }
+
+  // // TODO: fix body
+  // async updateMetadata(id: number) {
+  //   return LidarrApi.putApiV1MetadataById()
+  // }
+
+  async deleteMetadata(id: number) {
+    return LidarrApi.deleteApiV1MetadataById({ path: { id }});
+  }
+
+  async getMetadataSchema(id: number) {
+    return LidarrApi.getApiV1MetadataSchema();
+  }
+
+  // // TODO: fix whole function
+  // async getMetadataTest(client: ) {
+  //   return LidarrApi.postApiV1MetadataTest({ body: client });
+  // }
+
+  // // TODO: fix whole function
+  // async getMetadatasTest(client: ) {
+  //   return LidarrApi.postApiV1MetadataTestall({ body: client });
+  // }
+
+  // // TODO: fix whole function
+  // async createMetadatasAction(client: ) {
+  //   return LidarrApi.postApiV1MetadataActionByName({ body: client });
+  // }
+
+  async getMetadataProfiles() {
+    return LidarrApi.getApiV1Metadataprofile();
+  }
+
+  async getMetadataProfile(id: number) {
+    return LidarrApi.getApiV1MetadataprofileById({ path: { id }});
+  }
+
+  // // TODO: fix whole function
+  // async createMetadataProfile() {
+  //   return LidarrApi.postApiV1Metadataprofile();
+  // }
+
+  // // TODO: fix whole function
+  // async updateMetadataProfile() {
+  //   return LidarrApi.putApiV1MetadataprofileById();
+  // }
+
+  async deleteMetadataProfile(id: number) {
+    return LidarrApi.deleteApiV1MetadataprofileById({ path: { id }});
+  }
+
+  async getMetadataProfileSchema() {
+    return LidarrApi.getApiV1MetadataprofileSchema();
+  }
+
   /**
    * Get metadata provider configuration settings
    */
@@ -399,6 +644,20 @@ export class LidarrClient {
     return LidarrApi.getApiV1Diskspace();
   }
 
+  /**
+   * Get version paths
+   */
+  async getApi() {
+    return LidarrApi.getApi();
+  }
+
+  /**
+   * Get parse
+   */
+  async getParse() {
+    return LidarrApi.getApiV1Parse();
+  }
+
   // Tag Management APIs
 
   /**
@@ -448,6 +707,50 @@ export class LidarrClient {
    */
   async getTagDetailById(id: number) {
     return LidarrApi.getApiV1TagDetailById({ path: { id } });
+  }
+
+  /**
+   * getApiV1Autotagging
+   */
+  async getAutoTaggings(id: number) {
+    return LidarrApi.getApiV1Autotagging();
+  }
+
+  /**
+   * getApiV1AutotaggingById
+   */
+  async getAutoTagging(id: number) {
+    return LidarrApi.getApiV1AutotaggingById({ path: { id }});
+  }
+
+  // TODO: update body
+  /**
+   * postApiV1Autotagging
+   */
+  // async createAutoTagging(id: number) {
+  //   return LidarrApi.postApiV1Autotagging();
+  // }
+
+  // TODO: update body
+  /**
+   * putApiV1AutotaggingById
+   */
+  // async updateAutoTagging(id: number) {
+  //   return LidarrApi.putApiV1AutotaggingById();
+  // }
+
+  /**
+   * deleteApiV1AutotaggingById
+   */
+  async deleteAutoTagging(id: number) {
+    return LidarrApi.deleteApiV1AutotaggingById({ path: { id }});
+  }
+
+  /**
+   * getApiV1AutotaggingSchema
+   */
+  async getAutotaggingSchema(id: number) {
+    return LidarrApi.getApiV1AutotaggingSchema();
   }
 
   // Download Client APIs
@@ -522,6 +825,36 @@ export class LidarrClient {
     return LidarrApi.postApiV1DownloadclientTestall();
   }
 
+  // // TODO: whole function needs work
+  // /**
+  //  * create download client action
+  //  */
+  // async createDownloadClientsAction() {
+  //   return LidarrApi.postApiV1DownloadclientActionByName();
+  // }
+
+  /**
+   * get config download client
+   */
+  async getConfigDownloadClients(id: number) {
+    return LidarrApi.getApiV1ConfigDownloadclient();
+  }
+
+  /**
+   * get config download client
+   */
+  async getConfigDownloadClient(id: number) {
+    return LidarrApi.getApiV1ConfigDownloadclientById({ path: { id }});
+  }
+
+  // // TODO: fix body
+  // /**
+  //  * get config download client
+  //  */
+  // async updateConfigDownloadClient(id: number) {
+  //   return LidarrApi.putApiV1ConfigDownloadclientById({ path: { id: String(id) }});
+  // }
+
   // Indexer APIs
 
   /**
@@ -552,12 +885,28 @@ export class LidarrClient {
     return LidarrApi.putApiV1IndexerById({ path: { id }, body: indexer });
   }
 
+  // // TODO: fix whole function
+  // /**
+  //  * Bulk update existing indexers
+  //  */
+  // async BulkUpdateIndexer(id: number, indexer: IndexerResource) {
+  //   return LidarrApi.putApiV1IndexerBulk({ path: { id }, body: indexer });
+  // }
+
   /**
    * Delete an indexer
    */
   async deleteIndexer(id: number) {
     return LidarrApi.deleteApiV1IndexerById({ path: { id } });
   }
+
+  // // TODO: fix body
+  // /**
+  //  * bulk delete indexers
+  //  */
+  // async bulkDeleteIndexer(ids: Array<number>) {
+  //   return LidarrApi.deleteApiV1IndexerBulk({ body: { ids } });
+  // }
 
   /**
    * Get indexer schema for available indexer types
@@ -578,6 +927,56 @@ export class LidarrClient {
    */
   async testAllIndexers() {
     return LidarrApi.postApiV1IndexerTestall();
+  }
+
+  // // TODO: fix whole function
+  // /**
+  //  * Test all indexers
+  //  */
+  // async createIndexersAction() {
+  //   return LidarrApi.postApiV1IndexerActionByName();
+  // }
+
+  /**
+   * get all config indexers
+   */
+  async getConfigIndexers(id: number) {
+    return LidarrApi.getApiV1ConfigIndexer();
+  }
+
+  /**
+   * get config indexer 
+   */
+  async getConfigIndexer(id: number) {
+    return LidarrApi.getApiV1ConfigIndexerById({ path: { id }});
+  }
+
+  // // TODO: fix body
+  // /**
+  //  * update config indexer 
+  //  */
+  // async updateConfigIndexer(id: number) {
+  //   return LidarrApi.putApiV1ConfigIndexerById({ path: { id: String(id) }});
+  // }
+
+  async getIndexerFlags() {
+    return LidarrApi.getApiV1Indexerflag();
+  }
+
+  // Language
+
+  async getLanguages() {
+    return LidarrApi.getApiV1Language();
+  }
+
+  async getLanguage(id: number) {
+    return LidarrApi.getApiV1LanguageById({ path: { id }});
+  }
+
+  // Localization
+
+  async getLocalization() {
+    return LidarrApi.getApiV1Localization();
   }
 
   // Import List APIs
@@ -610,11 +1009,26 @@ export class LidarrClient {
     return LidarrApi.putApiV1ImportlistById({ path: { id }, body: importList });
   }
 
+  // // TODO: fix whole function
+  // /**
+  //  * Bulk update existing import lists
+  //  */
+  // async bulkUpdateImportLists(ids: Array<number>, importList: ImportListResource) {
+  //   return LidarrApi.putApiV1ImportlistBulk({ body: importList });
+  // }
+
   /**
    * Delete an import list
    */
   async deleteImportList(id: number) {
     return LidarrApi.deleteApiV1ImportlistById({ path: { id } });
+  }
+
+  /**
+   * Bulk delete import lists
+   */
+  async bulkDeleteImportLists(ids: Array<number>) {
+    return LidarrApi.deleteApiV1ImportlistBulk({ body: { ids } });
   }
 
   /**
@@ -636,6 +1050,50 @@ export class LidarrClient {
    */
   async testAllImportLists() {
     return LidarrApi.postApiV1ImportlistTestall();
+  }
+
+  // // TODO: fix whole function
+  // /**
+  //  * Create import list action
+  //  */
+  // async createImportListAction() {
+  //   return LidarrApi.postApiV1ImportlistActionByName();
+  // }
+
+  /**
+   * get all import list exclusions
+   */
+  async getImportListExclusions(id: number) {
+    return LidarrApi.getApiV1Importlistexclusion();
+  }
+
+  /**
+   * get import list exclusion item
+   */
+  async getImportListExclusion(id: number) {
+    return LidarrApi.getApiV1ImportlistexclusionById({ path: { id }});
+  }
+
+  // // TODO: fix body
+  // /**
+  //  * get import list exclusion item
+  //  */
+  // async createImportListExclusion(id: number) {
+  //   return LidarrApi.postApiV1Importlistexclusion({ path: { id }});
+  // }
+
+  /**
+   * update import list exclusion item
+   */
+  async updateImportListExclusion(id: number) {
+    return LidarrApi.putApiV1ImportlistexclusionById({ path: { id: String(id) }});
+  }
+
+  /**
+   * Delete import list exclusion
+   */
+  async deleteImportListExclusion(id: number) {
+    return LidarrApi.deleteApiV1ImportlistexclusionById({ path: { id }});
   }
 
   // Notification APIs
@@ -694,6 +1152,145 @@ export class LidarrClient {
    */
   async testAllNotifications() {
     return LidarrApi.postApiV1NotificationTestall();
+  }
+
+  // // TODO: fix whole function
+  // async createNotificationAction() {
+  //   return LidarrApi.postApiV1NotificationActionByName();
+  // }
+
+  // Wanted
+
+  /**
+   * Get all wanted missing items
+   */
+  async getWantedMissings() {
+    return LidarrApi.getApiV1WantedMissing();
+  }
+
+  /**
+   * Get wanted missing item
+   */
+  async getWantedMissing(id: number) {
+    return LidarrApi.getApiV1WantedMissingById({ path: { id } });
+  }
+
+  /**
+   * Get all wanted cutoff items
+   */
+  async getWantedCutoffs() {
+    return LidarrApi.getApiV1WantedCutoff();
+  }
+
+  /**
+   * Get wanted cutoff item
+   */
+  async getWantedCutoff(id: number) {
+    return LidarrApi.getApiV1WantedCutoffById({ path: { id }});
+  }
+
+  // Block List
+
+  /**
+   * Get block list
+   */
+  async getBlockLists(page: number, pageSize: number, sortKey: string, sortDirection: 'default' | 'ascending' | 'descending') {
+    return LidarrApi.getApiV1Blocklist({ query: { page, pageSize, sortKey, sortDirection }});
+  }
+
+  /**
+   * delete item from block list
+   */
+  async deleteBlockList(id: number) {
+    return LidarrApi.deleteApiV1BlocklistById({ path: { id }});
+  }
+
+  /**
+   * bulk delete item from block list
+   */
+  async deleteBlockListsBulk(ids: Array<number>) {
+    return LidarrApi.deleteApiV1BlocklistBulk({ body: { ids }});
+  }
+
+  // Custom Filters
+
+  async getCustomFilters() {
+    return LidarrApi.getApiV1Customfilter();
+  }
+
+  async getCustomFilter(id: number) {
+    return LidarrApi.getApiV1CustomfilterById({ path: { id }});
+  }
+
+  // TODO: fix body
+  // async createCustomFilter() {
+  //   return LidarrApi.postApiV1Customfilter();
+  // }
+
+  // TODO: fix body
+  // async updateCustomFilter(id: number) {
+  //   return LidarrApi.putApiV1CustomfilterById({ })
+  // }
+
+  async deleteCustomFilter(id: number) {
+    return LidarrApi.deleteApiV1CustomfilterById({ path: { id }});
+  }
+  
+  // Delay Profile
+
+  async getDelayProfiles() {
+    return LidarrApi.getApiV1Delayprofile();
+  }
+
+  // TODO: fix body
+  // async createDelayProfiles() {
+  //   return LidarrApi.postApiV1Delayprofile();
+  // }
+
+  async getDelayProfile(id: number) {
+    return LidarrApi.getApiV1DelayprofileById({ path: { id }});
+  }
+
+  // TODO: fix body
+  // async updateDelayProfile(id: number) {
+  //   return LidarrApi.putApiV1DelayprofileById({ path: { id: String(id) }});
+  // }
+
+  async deleteDelayProfile(id: number) {
+    return LidarrApi.deleteApiV1DelayprofileById({ path: { id }});
+  }
+
+  async reorderDelayProfile(id: number, afterId: number) {
+    return LidarrApi.putApiV1DelayprofileReorderById({ path: { id }, query: { afterId }});
+  }
+
+  // import
+
+  async getManualImports() {
+    /*
+      // TODO: fix query
+        folder?: string;
+        downloadId?: string;
+        artistId?: number;
+        filterExistingFiles?: boolean;
+        replaceExistingFiles?: boolean;
+    */
+    return LidarrApi.getApiV1Manualimport();
+  }
+
+  // // TODO: fix body
+  // async createManualImport() {
+  //   return LidarrApi.postApiV1Manualimport()
+  // }
+
+  // Media Cover
+
+  async getMediaCoverArtist(artistId: number, filename: string) {
+    return LidarrApi.getApiV1MediacoverArtistByArtistIdByFilename({ path: { artistId, filename }});
+  }
+
+  async getMediaCoverAlbum(albumId: number, filename: string) {
+    return LidarrApi.getApiV1MediacoverAlbumByAlbumIdByFilename({ path: { albumId, filename }});
   }
 
   updateConfig(newConfig: Partial<ServarrClientConfig>) {
