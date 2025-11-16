@@ -134,6 +134,8 @@ export class LidarrClient {
     return LidarrApi.putApiV1ArtistById({ path: { id: String(id) }, body: artist });
   }
 
+  // getApiV1Update
+
   async deleteArtist(id: number) {
     return LidarrApi.deleteApiV1ArtistById({ path: { id } });
   }
@@ -193,6 +195,16 @@ export class LidarrClient {
       body: { path },
     });
   }
+  
+  // deleteApiV1RootfolderById
+  // getApiV1RootfolderById
+  // putApiV1RootfolderById
+
+  // deleteApiV1RemotepathmappingById
+  // getApiV1RemotepathmappingById
+  // putApiV1RemotepathmappingById
+  // getApiV1Remotepathmapping
+  // postApiV1Remotepathmapping
 
   // Album APIs (enhanced)
   async addAlbum(album: AlbumResource) {
@@ -214,6 +226,8 @@ export class LidarrClient {
   async searchAlbums(term: string) {
     return LidarrApi.getApiV1AlbumLookup({ query: { term } });
   }
+
+  // getApiV1Search
 
   // TODO: fix stubbing with real function
   // async updateAlbumStudio(term: string) {
@@ -623,6 +637,13 @@ export class LidarrClient {
     return LidarrApi.getApiV1Log();
   }
 
+  // getApiV1SystemRoutes
+  // getApiV1SystemRoutesDuplicate
+  // getApiV1SystemTask
+  // getApiV1SystemTaskById
+  // getApiV1LogFileUpdate
+  // getApiV1LogFileUpdateByFilename
+
   /**
    * Get log files
    */
@@ -752,6 +773,8 @@ export class LidarrClient {
   async getAutotaggingSchema(id: number) {
     return LidarrApi.getApiV1AutotaggingSchema();
   }
+
+  // getApiV1Retag
 
   // Download Client APIs
 
@@ -1292,6 +1315,31 @@ export class LidarrClient {
   async getMediaCoverAlbum(albumId: number, filename: string) {
     return LidarrApi.getApiV1MediacoverAlbumByAlbumIdByFilename({ path: { albumId, filename }});
   }
+
+  // release
+
+  // getApiV1Release
+  // postApiV1Release
+  // deleteApiV1ReleaseprofileById
+  // getApiV1ReleaseprofileById
+  // putApiV1ReleaseprofileById
+  // getApiV1Releaseprofile
+  // postApiV1Releaseprofile
+  // postApiV1ReleasePush
+
+  // remame
+
+  // getApiV1Rename
+
+  // track
+
+  // getApiV1Track
+  // deleteApiV1TrackfileById
+  // getApiV1TrackfileById
+  // putApiV1TrackfileById
+  // getApiV1Trackfile
+  // putApiV1TrackfileEditor
+  // deleteApiV1TrackfileBulk
 
   updateConfig(newConfig: Partial<ServarrClientConfig>) {
     const updatedConfig = { ...this.clientConfig.config, ...newConfig };
